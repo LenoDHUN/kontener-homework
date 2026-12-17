@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gi3uruhw
+description: Two-tier cloud-native web application with Nginx, Python, HPA, and Load Generator
+type: application
+version: 0.1.0
+appVersion: "1.0"

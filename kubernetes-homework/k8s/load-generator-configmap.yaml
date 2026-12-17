@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: gi3uru
+data:
+  BACKEND_URL: "http://python-backend:6237"
+  REQUEST_INTERVAL: "15"
+  COMPUTE_DURATION: "1"
+  CONCURRENT_REQUESTS: "1"

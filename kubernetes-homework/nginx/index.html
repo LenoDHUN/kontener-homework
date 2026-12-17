@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kubernetes Homework - Two-Tier Web Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    h1 {
+      color: #1f3b6e;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    pre {
+      background: #f4f4f4;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .links a {
+      margin-right: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Kubernetes Homework - Two-Tier Web App (v1.1 Updated via ConfigMap)</h1>
+  <p>Nginx frontend communicating with the Python backend via Kubernetes Service DNS.</p>
+
+  <div class="controls">
+    <button onclick="callEndpoint('/api/message')">Get Backend Message</button>
+    <button onclick="callEndpoint('/api/info')">Get Backend Info</button>
+    <button onclick="callEndpoint('/api/compute?seconds=3')">Run CPU Computation (3s)</button>
+    <button onclick="callEndpoint('/health')">Check Health</button>
+  </div>
+
+  <div class="links">
+    Direct links:
+    <a href="/api/message" target="_blank">/api/message</a>
+    <a href="/api/info" target="_blank">/api/info</a>
+    <a href="/api/compute?seconds=3" target="_blank">/api/compute?seconds=3</a>
+    <a href="/health" target="_blank">/health</a>
+  </div>
+
+  <h3>Response:</h3>
+  <pre id="output">Click a button above to call the Python backend...</pre>
+
+  <script>
+    async function callEndpoint(url) {
+      const out = document.getElementById("output");
+      out.textContent = "Loading " + url + " ...";
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        try {
+          out.textContent = JSON.stringify(JSON.parse(text), null, 2);
+        } catch {
+          out.textContent = text;
+        }
+      } catch (err) {
+        out.textContent = "Error: " + err;
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+python:
+  image:
+    repository: lenodhun/python-homework
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  containerPort: 5000
+  service:
+    type: ClusterIP
+    port: 6237
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  image:
+    repository: nginx
+    tag: "1.25-alpine"
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 31742
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+  html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Kubernetes Homework - Two-Tier Web Application</title>
+      <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; }
+        h1 { color: #1f3b6e; }
+        .controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+        button { padding: 10px 16px; font-size: 14px; cursor: pointer; }
+        pre { background: #f4f4f4; padding: 14px; border-radius: 6px; overflow-x: auto; }
+      </style>
+    </head>
+    <body>
+      <h1>Kubernetes Homework - Two-Tier Web App (Helm)</h1>
+      <p>Nginx frontend communicating with the Python backend via Kubernetes Service DNS.</p>
+      <div class="controls">
+        <button onclick="callEndpoint('/api/message')">Get Backend Message</button>
+        <button onclick="callEndpoint('/api/info')">Get Backend Info</button>
+        <button onclick="callEndpoint('/api/compute?seconds=3')">Run CPU Computation (3s)</button>
+        <button onclick="callEndpoint('/health')">Check Health</button>
+      </div>
+      <h3>Response:</h3>
+      <pre id="output">Click a button above to call the Python backend...</pre>
+      <script>
+        async function callEndpoint(url) {
+          const out = document.getElementById("output");
+          out.textContent = "Loading " + url + " ...";
+          try {
+            const res = await fetch(url);
+            const text = await res.text();
+            try {
+              out.textContent = JSON.stringify(JSON.parse(text), null, 2);
+            } catch {
+              out.textContent = text;
+            }
+          } catch (err) {
+            out.textContent = "Error: " + err;
+          }
+        }
+      </script>
+    </body>
+    </html>
+
+loadGenerator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+  config:
+    requestInterval: 4
+    computeDuration: 5
+    concurrentRequests: 3
